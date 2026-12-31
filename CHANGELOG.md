@@ -1,5 +1,15 @@
 # gh-issue
 
+## 0.15.0
+
+### Minor Changes
+
+- [#96](https://github.com/ShionTerunaga/gh-issue/pull/96) [`441d497`](https://github.com/ShionTerunaga/gh-issue/commit/441d49708f69adf0f37071c043050e6e59d73c40) Thanks [@ShionTerunaga](https://github.com/ShionTerunaga)! - Upgrade to Node.js 26.15.1 or later before installing this release. The minimum supported Node.js version has increased from 20 to 26.15.1.
+
+    Update dependencies to resolve all 33 vulnerabilities reported by `pnpm audit`.
+
+    Replace Commander with Gunshi for CLI argument parsing. Existing commands, aliases, and flags remain available. Help and error messages now use Gunshi's formatting.
+
 ## 0.14.2
 
 ### Patch Changes
