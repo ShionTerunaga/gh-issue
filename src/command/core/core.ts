@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { Command } from "commander";
+import { findPackageJSON } from "node:module";
+import { cli, define } from "gunshi";
 import { initAction } from "../../action/init";
 import { createIssueAction } from "../../action/create";
 import { sendIssueAction } from "../../action/send";
@@ -14,7 +15,8 @@ export const onPromptState = (state: { value: unknown; aborted: boolean; exited:
 };
 
 function getPackageVersion() {
-    const packageJsonPath = new URL("../package.json", import.meta.url);
+    const packageJsonPath = findPackageJSON(import.meta.url);
+    if (!packageJsonPath) return "0.0.0";
     const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
         version?: unknown;
     };
@@ -22,38 +24,56 @@ function getPackageVersion() {
     return typeof packageJson.version === "string" ? packageJson.version : "0.0.0";
 }
 
-export function createCommander() {
-    const program = new Command()
-        .description("Create GitHub issue templates")
-        .version(getPackageVersion(), "-v, --version", "Output the version number");
+const subCommands = [
+    define({
+        name: "init",
+        description: "Create bug report and feature request issue templates",
+        run: initAction,
+    }),
+    define({
+        name: "create",
+        description: "Create an issue template",
+        args: {
+            vim: { type: "boolean", description: "Use Vim editor for textarea" },
+            direct: { type: "boolean", description: "Use direct multiline input for textarea" },
+        },
+        run: ({ values }) => createIssueAction({ vim: values.vim, direct: values.direct }),
+    }),
+    define({
+        name: "send",
+        description: "Send an issue draft to GitHub",
+        args: {
+            all: { type: "boolean", description: "Send all issue drafts without selection prompt" },
+        },
+        run: ({ values }) => sendIssueAction({ all: values.all }),
+    }),
+    define({
+        name: "add-tmp",
+        aliases: ["add"],
+        description: "Add a new issue template to .github/ISSUE_TEMPLATE (alias: add)",
+        run: addTemplateAction,
+    }),
+];
 
-    program
-        .command("init")
-        .description("Create bug report and feature request issue templates")
-        .action(initAction);
+export async function runCli(argv = process.argv) {
+    const args = argv.slice(2);
+    if (args.length === 0) {
+        process.exitCode = 1;
+        args.push("--help");
+    } else if (args[0] === "help") {
+        args.shift();
+        args.push("--help");
+    }
 
-    program
-        .command("create")
-        .description("Create an issue template")
-        .option("--vim", "Use Vim editor for textarea")
-        .option("--direct", "Use direct multiline input for textarea")
-        .action((options) => createIssueAction(options));
-
-    program
-        .command("send")
-        .description("Send an issue draft to GitHub")
-        .option("--all", "Send all issue drafts without selection prompt")
-        .action((options) => sendIssueAction(options));
-
-    program
-        .command("add-tmp")
-        .alias("add")
-        .description("Add a new issue template to .github/ISSUE_TEMPLATE")
-        .action(addTemplateAction);
-
-    return program;
-}
-
-export async function runCommander(argv = process.argv) {
-    await createCommander().parseAsync(argv);
+    await cli(
+        args,
+        { description: "Create GitHub issue templates" },
+        {
+            name: "gh-issue-kit",
+            version: getPackageVersion(),
+            strict: true,
+            strictPositionals: true,
+            subCommands,
+        },
+    );
 }
