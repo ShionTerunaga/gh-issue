@@ -1,1 +1,1 @@
-export { createCommander, onPromptState, runCommander } from "./core";
+export { onPromptState, runCli } from "./core";
