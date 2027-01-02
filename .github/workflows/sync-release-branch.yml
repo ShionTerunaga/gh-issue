@@ -79,7 +79,7 @@ jobs:
                   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
                   const runtimeDependencies = Object.fromEntries(
                     Object.entries(pkg.dependencies ?? {}).filter(([name]) =>
-                      ["@totoodev/nfd", "fast-glob"].includes(name),
+                      ["open-file-manager-dialog", "fast-glob"].includes(name),
                     ),
                   );
 

@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { extname } from "node:path";
-import { isNone, optionConversion } from "ts-utility-kit/option";
+
 import { checkPromiseReturn, createErr, isErr } from "ts-utility-kit/result";
 import { textPrompts } from "../command/common/common";
 
@@ -17,14 +17,17 @@ export function isVideo(path: string) {
 }
 
 async function openPicker() {
-    const { pickFiles } = await import("@totoodev/nfd");
-    const selected = optionConversion(
-        await pickFiles({
-            title: "Choose images or videos for this issue draft",
-            filters: [{ name: "Images and videos", extensions }],
-        }),
-    );
-    return isNone(selected) ? [] : selected.value;
+    const { openFileManagerDialog } = await import("open-file-manager-dialog");
+    const patterns = extensions.map((ext) => `*.${ext}`);
+    const selection = await openFileManagerDialog(process.cwd(), {
+        multiple: true,
+        filters: extensions,
+        filter: `Images and videos|${patterns.join(";")}`,
+        fileTypes: [patterns.join(" ")],
+    });
+    // The Linux backend returns an array; Finder and Windows return a selection object.
+    if (Array.isArray(selection)) return selection;
+    return selection.canceled ? [] : selection.files;
 }
 
 export async function selectMedia() {

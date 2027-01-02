@@ -44,11 +44,11 @@
     },
     "dependencies": {
         "@clack/prompts": "^1.9.1",
-        "@totoodev/nfd": "^0.1.10",
         "fast-glob": "^3.3.3",
         "gunshi": "^1.0.0",
         "js-yaml": "5.6.2",
         "marked": "^18.4.5",
+        "open-file-manager-dialog": "1.0.0",
         "picocolors": "^1.1.1",
         "ts-utility-kit": "^2.1.2",
         "valibot": "^1.6.0",

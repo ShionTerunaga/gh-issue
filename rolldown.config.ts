@@ -3,7 +3,7 @@ import { defineConfig } from "rolldown";
 export default defineConfig({
     input: "src/index.ts",
     platform: "node",
-    external: ["@totoodev/nfd"],
+    external: ["open-file-manager-dialog"],
     output: {
         file: "dist/index.js",
         format: "esm",

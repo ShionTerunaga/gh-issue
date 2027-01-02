@@ -9,8 +9,11 @@ import { writeIssueMarkdown } from "./write-issue-markdown/write-issue-markdown"
 import { parseDraftIssue, hasLocalMedia } from "./draft-issue/draft-issue";
 import { selectMedia } from "./media-picker";
 
-const { pickFiles, textPrompts } = vi.hoisted(() => ({ pickFiles: vi.fn(), textPrompts: vi.fn() }));
-vi.mock("@totoodev/nfd", () => ({ pickFiles }));
+const { openFileManagerDialog, textPrompts } = vi.hoisted(() => ({
+    openFileManagerDialog: vi.fn(),
+    textPrompts: vi.fn(),
+}));
+vi.mock("open-file-manager-dialog", () => ({ openFileManagerDialog }));
 vi.mock("../command/common/common", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../command/common/common")>()),
     textPrompts,
@@ -31,7 +34,7 @@ it("copies selected media, preserving each file and keeping paths local to the d
     await mkdir(join(cwd, "other"));
     const paths = ["画面 1.PNG", "other/画面 1.PNG", "demo.mov"].map((name) => join(cwd, name));
     for (const [index, path] of paths.entries()) await writeFile(path, String(index));
-    pickFiles.mockResolvedValue(paths);
+    openFileManagerDialog.mockResolvedValue({ files: paths, canceled: false });
     const result = await createContents(field);
     expect.assert(isOk(result) && isSome(result.value));
     const saved = await writeIssueMarkdown([title, result.value.value], cwd);
@@ -51,7 +54,7 @@ it("copies selected media, preserving each file and keeping paths local to the d
 });
 
 it("skips an optional upload and rejects an empty required upload", async () => {
-    pickFiles.mockResolvedValue(null);
+    openFileManagerDialog.mockResolvedValue({ files: [], canceled: true });
     const optional = await createContents(field);
     expect(isOk(optional) && isNone(optional.value)).toBe(true);
     expect(isErr(await createContents({ ...field, validations: { required: true } }))).toBe(true);
@@ -73,13 +76,13 @@ it("cleans up incomplete copies without removing the original", async () => {
 it("offers manual entry if the native picker fails", async () => {
     const file = join(cwd, "video.mp4");
     await writeFile(file, "video");
-    pickFiles.mockRejectedValue(new Error("No display"));
+    openFileManagerDialog.mockRejectedValue(new Error("No display"));
     textPrompts.mockResolvedValue({ kind: "ok", value: file });
     expect(await selectMedia()).toEqual({ kind: "ok", value: [file] });
 });
 
 it("validates extensions after selection", async () => {
-    pickFiles.mockResolvedValue([join(cwd, "notes.txt")]);
+    openFileManagerDialog.mockResolvedValue([join(cwd, "notes.txt")]);
     expect(isErr(await selectMedia())).toBe(true);
     expect(textPrompts).not.toHaveBeenCalled();
 });
