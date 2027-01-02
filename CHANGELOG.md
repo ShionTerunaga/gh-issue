@@ -1,5 +1,11 @@
 # gh-issue
 
+## 0.16.0
+
+### Minor Changes
+
+- [#101](https://github.com/ShionTerunaga/gh-issue/pull/101) [`183cd0d`](https://github.com/ShionTerunaga/gh-issue/commit/183cd0d67c942ffd95fc9845d6ea57857cc2187a) Thanks [@ShionTerunaga](https://github.com/ShionTerunaga)! - Remove `init` now that `create` and `send` set up the draft workspace automatically. Add support for attaching images and videos to drafts and uploading them with `send`.
+
 ## 0.15.0
 
 ### Minor Changes
