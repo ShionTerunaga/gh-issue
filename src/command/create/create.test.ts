@@ -5,11 +5,11 @@ const { selectPromptsMock } = vi.hoisted(() => ({
     selectPromptsMock: vi.fn(),
 }));
 
-vi.mock("../common", () => ({
+vi.mock("../common/common", () => ({
     selectPrompts: selectPromptsMock,
 }));
 
-import { selectTemplate } from "./index";
+import { selectTemplate } from "./create";
 
 describe("selectTemplate", () => {
     it("maps templates into select prompt options", async () => {

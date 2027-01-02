@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { isOk } from "ts-utility-kit/result";
 import { describe, expect, it } from "vitest";
-import { copy } from "./index";
+import { copy } from "./copy";
 
 describe("copy", () => {
     it("copies files preserving parents by default", async () => {

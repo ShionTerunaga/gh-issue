@@ -12,7 +12,8 @@ export function findTemplates(): Result<string[], Error> {
 
     const templates = readdirSync(githubDir, { withFileTypes: true })
         .filter((entry) => entry.isFile())
-        .map((entry) => entry.name);
+        .map((entry) => entry.name)
+        .filter((name) => /\.(ya?ml|md)$/i.test(name) && !/^config\.ya?ml$/i.test(name));
 
     if (templates.length === 0) {
         return createErr(new Error("No issue templates found in .github/ISSUE_TEMPLATE"));

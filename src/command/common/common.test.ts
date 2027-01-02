@@ -38,7 +38,7 @@ import {
     numberPrompts,
     selectPrompts,
     textPrompts,
-} from "./index";
+} from "./common";
 
 describe("textPrompts", () => {
     it("returns a string from clack text", async () => {

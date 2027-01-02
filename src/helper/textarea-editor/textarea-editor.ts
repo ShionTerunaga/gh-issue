@@ -3,14 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFile, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-    checkPromiseReturn,
-    checkPromiseVoid,
-    checkResultVoid,
-    createErr,
-    createOk,
-    isErr,
-} from "ts-utility-kit/result";
+import { checkPromiseReturn, checkPromiseVoid, createErr, isErr } from "ts-utility-kit/result";
 import type { Result } from "ts-utility-kit/result";
 
 const COMMENT_START = "<!-- gh-issue:";
@@ -78,48 +71,27 @@ export async function editTextareaWithVim({
 }): Promise<Result<string, Error>> {
     const filePath = createHiddenFilePath();
 
-    try {
-        const writeResult = await checkPromiseVoid({
-            fn: async () => {
-                await writeFile(
-                    filePath,
-                    createEditorTemplate({
-                        title,
-                        description,
-                        initialValue,
-                    }),
-                    { flag: "wx" },
-                );
-            },
-            err: (error) => createErr(error as Error),
-        });
+    const written = await checkPromiseVoid({
+        fn: () =>
+            writeFile(filePath, createEditorTemplate({ title, description, initialValue }), {
+                flag: "wx",
+            }),
+        err: (error) => createErr(error as Error),
+    });
+    if (isErr(written)) return written;
 
-        if (isErr(writeResult)) {
-            return createErr(writeResult.err);
-        }
+    const edited = await checkPromiseReturn({
+        fn: async () => {
+            openVim(filePath);
+            return stripCommentLines(await readFile(filePath, "utf8"));
+        },
+        err: (error) => createErr(error as Error),
+    });
 
-        const checkResult = checkResultVoid({
-            fn: () => openVim(filePath),
-            err: (error) => createErr(error as Error),
-        });
-
-        if (isErr(checkResult)) {
-            return createErr(checkResult.err);
-        }
-
-        const readResult = await checkPromiseReturn({
-            fn: async () => await readFile(filePath, "utf8"),
-            err: (error) => createErr(error as Error),
-        });
-
-        if (isErr(readResult)) {
-            return readResult;
-        }
-
-        const content = stripCommentLines(readResult.value);
-
-        return createOk(content);
-    } finally {
-        await unlink(filePath).catch(() => undefined);
-    }
+    // Only clean up files created by this call, even if the editor failed.
+    await checkPromiseVoid({
+        fn: () => unlink(filePath),
+        err: (error) => createErr(error as Error),
+    });
+    return edited;
 }

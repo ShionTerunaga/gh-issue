@@ -1,3 +1,12 @@
+import { isNone, isSome } from "ts-utility-kit/option";
+import { getErrorStatus, githubRequest } from "./github-request.ts";
+import {
+    checkPromiseVoid,
+    createErr,
+    isErr,
+    checkPromiseReturn,
+    isOk,
+} from "ts-utility-kit/result";
 import { readFileSync } from "node:fs";
 
 type ReleaseResponse = {
@@ -45,85 +54,31 @@ if (!Array.isArray(releases)) {
     throw new Error("Release manifest must be an array.");
 }
 
-async function githubRequest<T>(
-    path: string,
-    init: RequestInit = {},
-): Promise<{ status: number; data: T | null }> {
-    const response = await fetch(`https://api.github.com${path}`, {
-        ...init,
-        headers: {
-            Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${token}`,
-            "X-GitHub-Api-Version": "2022-11-28",
-            ...init.headers,
-        },
-    });
-
-    if (response.status === 204) {
-        return { status: response.status, data: null };
-    }
-
-    const text = await response.text();
-    let data: T | { message?: string } | null = null;
-
-    if (text) {
-        try {
-            data = JSON.parse(text) as T;
-        } catch {
-            data = { message: text };
-        }
-    }
-
-    if (!response.ok) {
-        const message =
-            typeof data === "object" &&
-            data !== null &&
-            "message" in data &&
-            typeof data.message === "string"
-                ? data.message
-                : `GitHub API request failed with status ${response.status}`;
-
-        throw Object.assign(new Error(message), {
-            status: response.status,
-            data,
-            path,
-            method: init.method ?? "GET",
-        });
-    }
-
-    return { status: response.status, data: data as T | null };
-}
-
-async function githubRequestWithRetry<T>(
-    path: string,
-    init: RequestInit = {},
-    retries = 3,
-): Promise<{ status: number; data: T | null }> {
+async function githubRequestWithRetry<T>(path: string, init: RequestInit = {}, retries = 3) {
     let attempt = 0;
 
     while (true) {
-        try {
-            return await githubRequest<T>(path, init);
-        } catch (error) {
-            attempt += 1;
+        const result = await checkPromiseReturn({
+            fn: () => githubRequest<T>(path, init),
+            err: (error) => createErr(error as Error),
+        });
+        if (isOk(result)) return result.value;
+        const error = result.err;
+        attempt += 1;
 
-            const status =
-                typeof error === "object" && error !== null && "status" in error
-                    ? Number(error.status)
-                    : null;
+        const status = getErrorStatus(error);
 
-            const shouldRetry = status !== null && status >= 500 && attempt < retries;
+        const shouldRetry = isSome(status) && status.value >= 500 && attempt < retries;
 
-            if (!shouldRetry) {
-                throw error;
-            }
-
-            const waitMs = attempt * 1000;
-            console.warn(
-                `GitHub API ${status} on ${init.method ?? "GET"} ${path}. Retrying in ${waitMs}ms...`,
-            );
-            await new Promise((resolve) => setTimeout(resolve, waitMs));
+        if (!shouldRetry) {
+            throw error;
         }
+
+        const waitMs = attempt * 1000;
+        console.warn(
+            `GitHub API ${status.value} on ${init.method ?? "GET"} ${path}. Retrying in ${waitMs}ms...`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
     }
 }
 
@@ -137,42 +92,46 @@ for (const release of releases) {
         prerelease: false,
     };
 
-    try {
-        const existing = await githubRequestWithRetry<ReleaseResponse>(
-            `/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(release.tagName)}`,
-        );
+    const update = await checkPromiseVoid({
+        fn: async () => {
+            const existing = await githubRequestWithRetry<ReleaseResponse>(
+                `/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(release.tagName)}`,
+            );
 
-        if (!existing.data) {
-            throw new Error("Expected an existing release payload.");
-        }
+            if (isNone(existing.data)) {
+                throw new Error("Expected an existing release payload.");
+            }
 
-        await githubRequestWithRetry(`/repos/${owner}/${repo}/releases/${existing.data.id}`, {
-            method: "PATCH",
-            body: JSON.stringify(releasePayload),
-            headers: {
-                "Content-Type": "application/json",
-            },
-        });
-        console.log(`Updated release for ${release.packageName}@${release.packageVersion}`);
-    } catch (error) {
-        const status =
-            typeof error === "object" && error !== null && "status" in error
-                ? Number(error.status)
-                : null;
+            await githubRequestWithRetry(
+                `/repos/${owner}/${repo}/releases/${existing.data.value.id}`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify(releasePayload),
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                },
+            );
+            console.log(`Updated release for ${release.packageName}@${release.packageVersion}`);
+        },
+        err: (error) => createErr(error as Error),
+    });
+    if (isErr(update)) {
+        const error = update.err;
+        const status = getErrorStatus(error);
 
-        if (status !== 404) {
+        if (isNone(status) || status.value !== 404) {
             console.error(
                 `Failed to upsert release ${release.tagName}:`,
                 JSON.stringify(
                     {
-                        status,
+                        ...(isSome(status) ? { status: status.value } : {}),
                         message: error instanceof Error ? error.message : String(error),
-                        details:
-                            typeof error === "object" && error !== null && "data" in error
-                                ? error.data
-                                : null,
+                        ...(error instanceof Error && "data" in error
+                            ? { details: error.data }
+                            : {}),
                     },
-                    null,
+                    undefined,
                     2,
                 ),
             );

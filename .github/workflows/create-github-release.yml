@@ -23,10 +23,16 @@ jobs:
               with:
                   fetch-depth: 0
 
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+
             - name: Setup Node.js
               uses: actions/setup-node@v4
               with:
                   node-version: latest
+
+            - name: Install release dependencies
+              run: pnpm install --prod --frozen-lockfile --ignore-scripts
 
             - name: Build project release metadata from changelogs
               id: releases

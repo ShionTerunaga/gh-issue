@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCheckboxesValue } from "./index";
+import { parseCheckboxesValue } from "./checkboxes-parser";
 
 describe("parseCheckboxesValue", () => {
     it("formats selected and unselected checkboxes as markdown", () => {

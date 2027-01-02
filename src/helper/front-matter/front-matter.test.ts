@@ -1,6 +1,6 @@
 import { isOk } from "ts-utility-kit/result";
 import { describe, expect, it } from "vitest";
-import { setFrontMatterField } from "./index";
+import { setFrontMatterField } from "./front-matter";
 
 describe("setFrontMatterField", () => {
     it("adds a new field to existing front matter", () => {

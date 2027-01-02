@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
-import { parseDraftIssue } from "./index";
+import { parseDraftIssue } from "./draft-issue";
 
 describe("parseDraftIssue", () => {
     it("reads label, assign, and parent from front matter when present", async () => {

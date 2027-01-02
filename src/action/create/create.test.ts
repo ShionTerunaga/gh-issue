@@ -9,7 +9,7 @@ vi.mock("node:child_process", () => ({
     execFile: mockExecFile,
 }));
 
-import { getAssignableUsers } from "./index";
+import { getAssignableUsers } from "./create";
 
 describe("getAssignableUsers", () => {
     it("fetches all assignable users via pagination", async () => {

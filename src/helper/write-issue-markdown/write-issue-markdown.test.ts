@@ -1,6 +1,6 @@
 import { isOk } from "ts-utility-kit/result";
 import { describe, expect, it } from "vitest";
-import { createIssueMarkdown } from "./index";
+import { createIssueMarkdown } from "./write-issue-markdown";
 
 describe("createIssueMarkdown", () => {
     it("writes label, assign, and parent after title in front matter", () => {

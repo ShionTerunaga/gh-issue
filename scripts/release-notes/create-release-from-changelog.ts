@@ -1,3 +1,6 @@
+import { isNone } from "ts-utility-kit/option";
+import { getErrorStatus, githubRequest } from "./github-request.ts";
+import { checkPromiseVoid, createErr, isErr } from "ts-utility-kit/result";
 import { readFileSync } from "node:fs";
 
 type ReleaseResponse = {
@@ -52,55 +55,6 @@ function extractLatestChangelogSection() {
     return lines.slice(startIndex, endIndex).join("\n").trim();
 }
 
-async function githubRequest<T>(
-    path: string,
-    init: RequestInit = {},
-): Promise<{ status: number; data: T | null }> {
-    const response = await fetch(`https://api.github.com${path}`, {
-        ...init,
-        headers: {
-            Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${token}`,
-            "X-GitHub-Api-Version": "2022-11-28",
-            ...init.headers,
-        },
-    });
-
-    if (response.status === 204) {
-        return { status: response.status, data: null };
-    }
-
-    const text = await response.text();
-    let data: T | { message?: string } | null = null;
-
-    if (text) {
-        try {
-            data = JSON.parse(text) as T;
-        } catch {
-            data = { message: text };
-        }
-    }
-
-    if (!response.ok) {
-        const message =
-            typeof data === "object" &&
-            data !== null &&
-            "message" in data &&
-            typeof data.message === "string"
-                ? data.message
-                : `GitHub API request failed with status ${response.status}`;
-
-        throw Object.assign(new Error(message), {
-            status: response.status,
-            data,
-            path,
-            method: init.method ?? "GET",
-        });
-    }
-
-    return { status: response.status, data: data as T | null };
-}
-
 const tagName = `v${pkg.version}`;
 const releasePayload = {
     tag_name: tagName,
@@ -111,30 +65,32 @@ const releasePayload = {
     prerelease: false,
 };
 
-try {
-    const existing = await githubRequest<ReleaseResponse>(
-        `/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(tagName)}`,
-    );
+const update = await checkPromiseVoid({
+    fn: async () => {
+        const existing = await githubRequest<ReleaseResponse>(
+            `/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(tagName)}`,
+        );
 
-    if (!existing.data) {
-        throw new Error("Expected an existing release payload.");
-    }
+        if (isNone(existing.data)) {
+            throw new Error("Expected an existing release payload.");
+        }
 
-    await githubRequest(`/repos/${owner}/${repo}/releases/${existing.data.id}`, {
-        method: "PATCH",
-        body: JSON.stringify(releasePayload),
-        headers: {
-            "Content-Type": "application/json",
-        },
-    });
-    console.log(`Updated release ${tagName}`);
-} catch (error) {
-    const status =
-        typeof error === "object" && error !== null && "status" in error
-            ? Number(error.status)
-            : null;
+        await githubRequest(`/repos/${owner}/${repo}/releases/${existing.data.value.id}`, {
+            method: "PATCH",
+            body: JSON.stringify(releasePayload),
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+        console.log(`Updated release ${tagName}`);
+    },
+    err: (error) => createErr(error as Error),
+});
+if (isErr(update)) {
+    const error = update.err;
+    const status = getErrorStatus(error);
 
-    if (status !== 404) {
+    if (isNone(status) || status.value !== 404) {
         throw error;
     }
 

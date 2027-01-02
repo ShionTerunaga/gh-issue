@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPromptError } from "./index";
+import { createPromptError } from "./error";
 
 describe("createPromptError", () => {
     it("includes the original error message", () => {

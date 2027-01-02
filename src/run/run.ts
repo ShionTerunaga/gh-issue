@@ -1,4 +1,4 @@
-import { runCli } from "../command/core";
+import { runCli } from "../command/core/core";
 
 const handleSigTerm = () => process.exit(0);
 

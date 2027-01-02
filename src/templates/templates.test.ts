@@ -2,7 +2,7 @@ import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createIssueTemplate, createIssueTemplateYaml, initIssueTemplates } from "./index";
+import { createIssueTemplate, createIssueTemplateYaml, initIssueTemplates } from "./templates";
 
 const compatibilityTemplatePaths = [
     {

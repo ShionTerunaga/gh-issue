@@ -4,3 +4,4 @@ coverage/
 .vite/
 *.log
 dist
+.gh-issue/

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createUniqueFieldId, slugifyFieldId } from "./index";
+import { createUniqueFieldId, slugifyFieldId } from "./custom-template";
 
 describe("slugifyFieldId", () => {
     it("slugifies labels into field ids", () => {

@@ -1,0 +1,9 @@
+name: picture
+description: hogehoge
+body:
+    - type: upload
+      id: pic
+      attributes:
+          label: pic
+      validations:
+          required: true
