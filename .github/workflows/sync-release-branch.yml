@@ -79,7 +79,7 @@ jobs:
                   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
                   const runtimeDependencies = Object.fromEntries(
                     Object.entries(pkg.dependencies ?? {}).filter(([name]) =>
-                      ["commander", "fast-glob", "prompts", "ts-shared"].includes(name),
+                      ["@totoodev/nfd", "fast-glob"].includes(name),
                     ),
                   );
 

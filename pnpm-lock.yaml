@@ -11,6 +11,9 @@ importers:
       '@clack/prompts':
         specifier: ^1.9.1
         version: 1.9.1
+      '@totoodev/nfd':
+        specifier: ^0.1.10
+        version: 0.1.10
       fast-glob:
         specifier: ^3.3.3
         version: 3.3.3
@@ -781,6 +784,46 @@ packages:
   '@simple-libs/stream-utils@2.0.1':
     resolution: {integrity: sha512-9UmAXNphfTtCuaecuE3TSfLxRL2v5Tc2N9DrAtGP0Zr/y6z3m3F/LytrO+8OvuxgV+W0vMrp2y7cOQEHmJAq3g==}
     engines: {node: '>=22'}
+
+  '@totoodev/nfd-darwin-arm64@0.1.10':
+    resolution: {integrity: sha512-wxvJ+PqSN0X+9kG7RAHXISqQGeTHntOmytU6AiDYLy+euiuio5A53N/oG+Jino1j1W4CN3xWf6oUuYJVd8P5gw==}
+    engines: {node: '>= 14'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@totoodev/nfd-darwin-x64@0.1.10':
+    resolution: {integrity: sha512-QuSJhp6EsxsXBYaV38dOeHD0JMdQ3V+C4BPHcYdUzNqUfkSvee9rbQnIVwRSObtqHzVTD+6AvmKvMocsxzX4hQ==}
+    engines: {node: '>= 14'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@totoodev/nfd-linux-arm64-gnu@0.1.10':
+    resolution: {integrity: sha512-2DkKPLpqeB3e6URKpfCU+NZ/S4nY/HkIPKBN4ovCJMI31+FjDsB2b1zkT5S7PvI6ZZe9AI1vAWGGUnvw7ihETw==}
+    engines: {node: '>= 14'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@totoodev/nfd-linux-x64-gnu@0.1.10':
+    resolution: {integrity: sha512-IfX5ZwEtIx3QpA87HLEnYSRstgoAURfT1nZ+R9T2bP7W/y3DWOeHecmf0XgC8VH+F0HaKqJzQUitzjwg62vBTQ==}
+    engines: {node: '>= 14'}
+    cpu: [x64]
+    os: [linux]
+
+  '@totoodev/nfd-win32-arm64-msvc@0.1.10':
+    resolution: {integrity: sha512-FgnxeWqfmZ0dRwj3yU+ZtMcM/oVujwb9clhkFb3AeYEszVcagsIWHoJ2w+lQzSpF7+6itYyZdnzcUxvZsdl1sA==}
+    engines: {node: '>= 14'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@totoodev/nfd-win32-x64-msvc@0.1.10':
+    resolution: {integrity: sha512-em5mQ7Au52xeBT/DdWZmKh5dYhqmrbKjuJB2EjnsOJQfFFH2T4JExOWZMDu8+9tkcYqwN1NbcZnkBx5tyQs0vQ==}
+    engines: {node: '>= 14'}
+    cpu: [x64]
+    os: [win32]
+
+  '@totoodev/nfd@0.1.10':
+    resolution: {integrity: sha512-LVXzEKoW0AZauG2883TByMP0oRU4PArYBp8Weq00k1ZHRkLBfkiO+5jJ0wTnjh0A08lyYDQcZLAs4we9igtqAw==}
+    engines: {node: '>= 14'}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -2200,6 +2243,33 @@ snapshots:
       '@simple-libs/stream-utils': 2.0.1
 
   '@simple-libs/stream-utils@2.0.1': {}
+
+  '@totoodev/nfd-darwin-arm64@0.1.10':
+    optional: true
+
+  '@totoodev/nfd-darwin-x64@0.1.10':
+    optional: true
+
+  '@totoodev/nfd-linux-arm64-gnu@0.1.10':
+    optional: true
+
+  '@totoodev/nfd-linux-x64-gnu@0.1.10':
+    optional: true
+
+  '@totoodev/nfd-win32-arm64-msvc@0.1.10':
+    optional: true
+
+  '@totoodev/nfd-win32-x64-msvc@0.1.10':
+    optional: true
+
+  '@totoodev/nfd@0.1.10':
+    optionalDependencies:
+      '@totoodev/nfd-darwin-arm64': 0.1.10
+      '@totoodev/nfd-darwin-x64': 0.1.10
+      '@totoodev/nfd-linux-arm64-gnu': 0.1.10
+      '@totoodev/nfd-linux-x64-gnu': 0.1.10
+      '@totoodev/nfd-win32-arm64-msvc': 0.1.10
+      '@totoodev/nfd-win32-x64-msvc': 0.1.10
 
   '@types/chai@5.2.3':
     dependencies:

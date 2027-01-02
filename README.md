@@ -165,7 +165,7 @@ Use an `upload` field in a YAML issue form to select one or more files when crea
       required: false
 ```
 
-The picker uses the macOS file dialog, Windows PowerShell, or Zenity on Linux. If the picker is unavailable, enter a single file path. Supported extensions are PNG, JPG, JPEG, GIF, WebP, MP4, MOV, and WebM.
+The picker uses `@totoodev/nfd` to open a native file dialog on macOS, Windows, and Linux. If the picker is unavailable, enter a single file path. Supported extensions are PNG, JPG, JPEG, GIF, WebP, MP4, MOV, and WebM.
 
 Saving a draft copies the selected files into `.gh-issue/assets/<draft-name>/` and adds relative Markdown references. The originals stay in place. Cancel an optional picker to skip the field.
 
