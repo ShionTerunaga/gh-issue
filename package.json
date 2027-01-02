@@ -30,7 +30,7 @@
         "build": "rm -rf dist && rolldown -c rolldown.config.ts && pnpm copy:template",
         "start": "pnpm build && node dist/index.js",
         "changeset": "changeset",
-        "copy:template": "node --experimental-strip-types src/scripts/copy-template.ts",
+        "copy:template": "node --experimental-strip-types scripts/copy-template.ts",
         "test": "vitest run",
         "lint": "oxlint .",
         "lint:fix": "oxlint --fix .",

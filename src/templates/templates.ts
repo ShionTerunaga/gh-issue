@@ -18,7 +18,7 @@ function getTemplatePaths(name: string, language: string) {
 
     return [
         join(moduleDir, "template", language, `${localizedName}.yml`),
-        join(moduleDir, "files", language, `${localizedName}.yml`),
+        join(moduleDir, "..", "..", "template", language, `${localizedName}.yml`),
     ];
 }
 

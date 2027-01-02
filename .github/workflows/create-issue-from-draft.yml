@@ -31,7 +31,7 @@ jobs:
                   GITHUB_REPOSITORY: ${{ github.repository }}
                   GITHUB_SHA: ${{ github.sha }}
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: node --experimental-strip-types src/scripts/create-issues-from-drafts.ts
+              run: node --experimental-strip-types scripts/create-issues-from-drafts.ts
 
             - name: Configure git author
               run: |

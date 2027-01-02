@@ -39,10 +39,16 @@ describe("createIssueTemplateYaml", () => {
 
     it("ships bundled markdown templates alongside YAML templates", async () => {
         await expect(
-            readFile(join(import.meta.dirname, "files", "en", "bug_report_en.md"), "utf8"),
+            readFile(
+                join(import.meta.dirname, "..", "..", "template", "en", "bug_report_en.md"),
+                "utf8",
+            ),
         ).resolves.toContain("## Summary");
         await expect(
-            readFile(join(import.meta.dirname, "files", "ja", "feature_request_ja.md"), "utf8"),
+            readFile(
+                join(import.meta.dirname, "..", "..", "template", "ja", "feature_request_ja.md"),
+                "utf8",
+            ),
         ).resolves.toContain("## 背景とユーザーストーリー");
     });
 });
