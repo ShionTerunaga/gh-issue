@@ -1,39 +1,8 @@
-import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createIssueTemplate, createIssueTemplateYaml, initIssueTemplates } from "./templates";
-
-const compatibilityTemplatePaths = [
-    {
-        source: join(process.cwd(), "template", "en", "bug_report_en.yml"),
-        target: join(process.cwd(), "template", "en", "bug_report.yml"),
-    },
-    {
-        source: join(process.cwd(), "template", "en", "feature_request_en.yml"),
-        target: join(process.cwd(), "template", "en", "feature_request.yml"),
-    },
-    {
-        source: join(process.cwd(), "template", "ja", "bug_report_ja.yml"),
-        target: join(process.cwd(), "template", "ja", "bug_report.yml"),
-    },
-    {
-        source: join(process.cwd(), "template", "ja", "feature_request_ja.yml"),
-        target: join(process.cwd(), "template", "ja", "feature_request.yml"),
-    },
-];
-
-beforeAll(async () => {
-    for (const file of compatibilityTemplatePaths) {
-        await copyFile(file.source, file.target);
-    }
-});
-
-afterAll(async () => {
-    for (const file of compatibilityTemplatePaths) {
-        await rm(file.target, { force: true });
-    }
-});
 
 describe("createIssueTemplateYaml", () => {
     it("reads a GitHub issue form yaml", async () => {
@@ -70,10 +39,10 @@ describe("createIssueTemplateYaml", () => {
 
     it("ships bundled markdown templates alongside YAML templates", async () => {
         await expect(
-            readFile(join(process.cwd(), "template", "en", "bug_report_en.md"), "utf8"),
+            readFile(join(import.meta.dirname, "files", "en", "bug_report_en.md"), "utf8"),
         ).resolves.toContain("## Summary");
         await expect(
-            readFile(join(process.cwd(), "template", "ja", "feature_request_ja.md"), "utf8"),
+            readFile(join(import.meta.dirname, "files", "ja", "feature_request_ja.md"), "utf8"),
         ).resolves.toContain("## 背景とユーザーストーリー");
     });
 });

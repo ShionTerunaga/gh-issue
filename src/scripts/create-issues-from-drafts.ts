@@ -5,7 +5,7 @@ import {
     hasLocalMedia,
     parseDraftIssue,
     type DraftIssue,
-} from "../src/helper/draft-issue/draft-issue.ts";
+} from "../helper/draft-issue/draft-issue.ts";
 
 const DRAFTS_DIR = ".gh-issue";
 const ZERO_SHA = "0000000000000000000000000000000000000000";

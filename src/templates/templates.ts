@@ -13,12 +13,12 @@ const templateAliases = new Map([
 
 function getTemplatePaths(name: string, language: string) {
     const templateName = resolveTemplateName(name);
-    const localizedName = language === "ja" ? `${templateName}_ja` : templateName;
+    const localizedName = `${templateName}_${language}`;
     const moduleDir = dirname(fileURLToPath(import.meta.url));
 
     return [
         join(moduleDir, "template", language, `${localizedName}.yml`),
-        join(moduleDir, "..", "..", "template", language, `${localizedName}.yml`),
+        join(moduleDir, "files", language, `${localizedName}.yml`),
     ];
 }
 

@@ -1,7 +1,7 @@
 import { defineConfig } from "rolldown";
 
 export default defineConfig({
-    input: "src/main.ts",
+    input: "src/index.ts",
     platform: "node",
     output: {
         file: "dist/index.js",

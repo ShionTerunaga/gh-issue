@@ -68,7 +68,7 @@ jobs:
 
             - name: Prepare release branch contents
               run: |
-                  pnpm exec rolldown scripts/release-notes/create-release-from-changelog.ts --platform node --format esm --file "$RUNNER_TEMP/create-release-from-changelog.mjs"
+                  pnpm exec rolldown src/scripts/release-notes/create-release-from-changelog.ts --platform node --format esm --file "$RUNNER_TEMP/create-release-from-changelog.mjs"
                   release_dir="$RUNNER_TEMP/release-branch"
                   rm -rf "$release_dir"
                   mkdir -p "$release_dir"
