@@ -4,7 +4,6 @@ A command line tool for setting up GitHub Issue templates and drafting issues fr
 
 `gh-issue-kit` helps you:
 
-- initialize `.github/ISSUE_TEMPLATE`
 - add bundled or custom issue templates to `.github/ISSUE_TEMPLATE`
 - manage a local `.gh-issue/` workspace
 - create Markdown issue drafts from installed templates
@@ -12,7 +11,7 @@ A command line tool for setting up GitHub Issue templates and drafting issues fr
 
 ## Requirements
 
-- Node.js `>= 20`
+- Node.js `>= 26.15.1`
 - GitHub CLI `gh` for the `send` command
 
 ## Authentication
@@ -54,7 +53,6 @@ Example `package.json` scripts:
 ```json
 {
     "scripts": {
-        "gh-init": "gh-issue-kit init",
         "gh-add-tmp": "gh-issue-kit add-tmp",
         "gh-create": "gh-issue-kit create",
         "gh-send": "gh-issue-kit send"
@@ -64,40 +62,9 @@ Example `package.json` scripts:
 
 ## Commands
 
-### `gh-issue-kit init`
+Run commands from your project root. Both `create` and `send` prepare `.gh-issue/` and add it to `.gitignore` if needed. Previously tracked files stay tracked. The `init` command has been removed.
 
-Initialize the local `gh-issue` workspace.
-
-What it does:
-
-- creates `.gh-issue/`
-- creates `.gh-issue/README.md`
-- optionally creates issue templates in `.github/ISSUE_TEMPLATE/`
-
-Behavior:
-
-- if `.gh-issue/` already exists, initialization stops
-- first asks whether issue templates should be created
-- if you answer `no`, only `.gh-issue/` is prepared and the command exits with `All done!`
-- if you answer `yes`, you can choose template types and languages before files are written
-
-Example:
-
-```sh
-gh-issue-kit init
-```
-
-Generated template files are written under:
-
-```text
-.github/ISSUE_TEMPLATE/
-```
-
-The local draft workspace is:
-
-```text
-.gh-issue/
-```
+If no templates are installed, `create` offers to run the template setup and then continues with the draft.
 
 ### `gh-issue-kit add-tmp`
 
@@ -120,7 +87,7 @@ gh-issue-kit add-tmp
 Compatibility alias:
 
 ```sh
-gh-issue-kit add-tmp
+gh-issue-kit add
 ```
 
 ### `gh-issue-kit create`
@@ -185,6 +152,27 @@ When Vim is used:
 - guide comments are inserted at the top
 - those guide comments are removed before saving the final draft
 
+#### Local images and videos
+
+Use an `upload` field in a YAML issue form to select one or more files when creating a draft.
+
+```yaml
+- type: upload
+  id: evidence
+  attributes:
+      label: Screenshots and recordings
+  validations:
+      required: false
+```
+
+The picker uses `open-file-manager-dialog` to open a native file dialog on macOS, Windows, and Linux. If the picker is unavailable, enter a single file path. Supported extensions are PNG, JPG, JPEG, GIF, WebP, MP4, MOV, and WebM.
+
+Saving a draft copies the selected files into `.gh-issue/assets/<draft-name>/` and adds relative Markdown references. The originals stay in place. Cancel an optional picker to skip the field.
+
+Run `send` with a GitHub CLI version that supports `gh issue create --attach` and push access to the repository. For a draft named `example.md`, use `![Screenshot](./assets/example/screen.png)` or put `![](./assets/example/demo.mp4)` on its own line. The CLI uploads up to 50 distinct files per draft and removes the referenced copies after success. The GitHub Actions workflow skips drafts with local media.
+
+If GitHub creates an issue despite an upload error, check the URL in `<draft>.md.sent`. The draft and attachments remain on disk. Resolve missing attachments on the existing issue before removing the local draft and receipt.
+
 ### `gh-issue-kit send`
 
 Create GitHub Issues from Markdown drafts stored in `.gh-issue/`.
@@ -241,10 +229,9 @@ The build fails when running the release workflow.
 ## Typical workflow
 
 1. Run `gh auth login`
-2. Run `gh-issue-kit init`
-3. Run `gh-issue-kit create`
-4. Review the draft in `.gh-issue/`
-5. Run `gh-issue-kit send`
+2. Run `gh-issue-kit create`
+3. Review the draft in `.gh-issue/`
+4. Run `gh-issue-kit send`
 
 ## Notes
 

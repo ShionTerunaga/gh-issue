@@ -13,7 +13,7 @@ import { checkPromiseReturn, createErr, createOk, isErr } from "ts-utility-kit/r
 import type { Result } from "ts-utility-kit/result";
 import { createNone, createSome } from "ts-utility-kit/option";
 import type { Option } from "ts-utility-kit/option";
-import { createPromptError } from "../../shared/error";
+import { createPromptError } from "../../shared/error/error";
 import { bold } from "picocolors";
 
 export interface PromptOption<T> {

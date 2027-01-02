@@ -1,29 +1,31 @@
+import { selectMedia } from "../media-picker";
 import { createNone, createSome, isNone } from "ts-utility-kit/option";
 import type { Option } from "ts-utility-kit/option";
 import { createErr, createOk, isErr } from "ts-utility-kit/result";
 import type { Result } from "ts-utility-kit/result";
-import type { IssueFormElement } from "../issue-tyepe";
+import type { IssueFormElement } from "../issue-tyepe/issue-tyepe";
 import { bold, cyan, red } from "picocolors";
 import {
     multilineTextPrompts,
     multiselectPrompts,
     selectPrompts,
     textPrompts,
-} from "../../command/common";
-import type { PromptOption } from "../../command/common";
-import { parseCheckboxesValue } from "../checkboxes-parser";
+} from "../../command/common/common";
+import type { PromptOption } from "../../command/common/common";
+import { parseCheckboxesValue } from "../checkboxes-parser/checkboxes-parser";
 import { log } from "@clack/prompts";
-import { editTextareaWithVim } from "../textarea-editor";
+import { editTextareaWithVim } from "../textarea-editor/textarea-editor";
 import {
     resolveTextareaEditorMode,
     requiredTextareaEditorModeOptions,
     type TextareaCreateOptions,
     type TextareaEditorMode,
-} from "../textarea-options";
+} from "../textarea-options/textarea-options";
 
 export interface IssueContents {
     title: string;
     contents: string;
+    attachments?: string[];
 }
 
 export async function createContents(
@@ -236,9 +238,23 @@ export async function createContents(
             );
             log.message(cyan(tmpBody.attributes.description || "No description") + "\n");
 
-            log.message(cyan("File upload is not supported in this version") + "\n");
-
-            return createOk(createNone());
+            const files = await selectMedia();
+            if (isErr(files)) return files;
+            if (!files.value.length) {
+                if (tmpBody.validations?.required)
+                    return createErr(
+                        new Error(`${tmpBody.attributes.label} requires an image or video.`),
+                    );
+                return createOk(createNone());
+            }
+            log.success(`Selected ${files.value.length} file(s) for this draft.`);
+            return createOk(
+                createSome({
+                    title: tmpBody.attributes.label,
+                    contents: "",
+                    attachments: files.value,
+                }),
+            );
         }
 
         default:

@@ -1,5 +1,7 @@
+import { ensureWorkspace } from "../../helper/workspace";
+import { addTemplateAction } from "../add-tmp/add-tmp";
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { promisify } from "node:util";
 import { createNone, createSome, isNone, isSome, optionConversion } from "ts-utility-kit/option";
@@ -11,9 +13,9 @@ import {
     isErr,
 } from "ts-utility-kit/result";
 import type { Result } from "ts-utility-kit/result";
-import { findTemplates } from "../../helper/find-template";
-import { ymlParse } from "../../helper/yml";
-import { selectTemplate } from "../../command/create";
+import { findTemplates } from "../../helper/find-template/find-template";
+import { ymlParse } from "../../helper/yml/yml";
+import { selectTemplate } from "../../command/create/create";
 import { bold, green } from "picocolors";
 import {
     autocompleteMultiselectPrompts,
@@ -21,19 +23,22 @@ import {
     multilineTextPrompts,
     selectPrompts,
     textPrompts,
-} from "../../command/common";
-import { createContents } from "../../helper/create-contents";
-import type { IssueContents } from "../../helper/create-contents";
-import { writeIssueMarkdown, writeRawIssueMarkdown } from "../../helper/write-issue-markdown";
+} from "../../command/common/common";
+import { createContents } from "../../helper/create-contents/create-contents";
+import type { IssueContents } from "../../helper/create-contents/create-contents";
+import {
+    writeIssueMarkdown,
+    writeRawIssueMarkdown,
+} from "../../helper/write-issue-markdown/write-issue-markdown";
 import { log, spinner } from "@clack/prompts";
-import { editTextareaWithVim } from "../../helper/textarea-editor";
+import { editTextareaWithVim } from "../../helper/textarea-editor/textarea-editor";
 import {
     requiredTextareaEditorModeOptions,
     resolveTextareaEditorMode,
     type TextareaCreateOptions,
     type TextareaEditorMode,
-} from "../../helper/textarea-options";
-import { setFrontMatterField } from "../../helper/front-matter";
+} from "../../helper/textarea-options/textarea-options";
+import { setFrontMatterField } from "../../helper/front-matter/front-matter";
 import { array, number, object, safeParse, string } from "valibot";
 
 const execFileAsync = promisify(execFile);
@@ -318,14 +323,24 @@ async function getAssignableUsersWithSpinner(repo: string) {
 }
 
 export async function createIssueAction(options: TextareaCreateOptions = {}) {
-    const ghIssueDir = join(process.cwd(), ".gh-issue");
-
-    if (!existsSync(ghIssueDir)) {
-        log.error(".gh-issue directory does not exist. Please run `gh-issue-kit init` first.");
+    const workspace = await ensureWorkspace();
+    if (isErr(workspace)) {
+        log.error(`Failed to prepare the draft workspace: ${workspace.err.message}`);
         process.exit(1);
     }
-
-    const findTemplateResult = findTemplates();
+    let findTemplateResult = findTemplates();
+    if (isErr(findTemplateResult)) {
+        const setup = await confirmPrompts({
+            message: "No issue templates found. Would you like to create one?",
+        });
+        if (isErr(setup)) {
+            log.error(setup.err.message);
+            process.exit(1);
+        }
+        if (!setup.value) return;
+        await addTemplateAction();
+        findTemplateResult = findTemplates();
+    }
 
     const issueContents: IssueContents[] = [];
 

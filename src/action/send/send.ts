@@ -1,13 +1,16 @@
+import { collectAttachments, sendWithAttachments, removeAttachments } from "./attachments";
 import { log, spinner } from "@clack/prompts";
+import { ensureWorkspace } from "../../helper/workspace";
 import { execFile } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { bold, green } from "picocolors";
 import { number, object, safeParse, string } from "valibot";
-import { findDraftIssues, parseDraftIssue } from "../../helper/draft-issue";
-import { selectDraftIssues } from "../../command/send";
+import { findDraftIssues, parseDraftIssue } from "../../helper/draft-issue/draft-issue";
+import { selectDraftIssues } from "../../command/send/send";
 import {
+    checkResultReturn,
     checkPromiseReturn,
     checkPromiseVoid,
     createErr,
@@ -96,6 +99,11 @@ async function addSubIssueWithGh(params: {
 }
 
 export async function sendIssueAction(options: { all?: boolean } = {}) {
+    const workspace = await ensureWorkspace();
+    if (isErr(workspace)) {
+        log.error(`Failed to prepare the draft workspace: ${workspace.err.message}`);
+        process.exit(1);
+    }
     const isAll = options.all || process.env.npm_config_all === "true";
     const draftFilesResult = await findDraftIssues();
 
@@ -115,6 +123,19 @@ export async function sendIssueAction(options: { all?: boolean } = {}) {
 
     if (isErr(selectedIssues)) {
         log.error(`Error: ${selectedIssues.err.message}`);
+        process.exit(1);
+    }
+
+    const drafts = checkResultReturn({
+        fn: () =>
+            selectedIssues.value.map((path) => {
+                const issue = parseDraftIssue(path);
+                return { issue, files: collectAttachments(issue) };
+            }),
+        err: (error) => createErr(error as Error),
+    });
+    if (isErr(drafts)) {
+        log.error(`${drafts.err.message} No drafts were sent.`);
         process.exit(1);
     }
 
@@ -152,16 +173,18 @@ export async function sendIssueAction(options: { all?: boolean } = {}) {
 
     spin.start(`${bold(green("Repository"))}\n${repositoryResult.value}\n`);
 
-    for (const selectedDraft of selectedIssues.value) {
+    for (const { issue, files } of drafts.value) {
+        const selectedDraft = issue.filePath;
         spin.message(`Sending ${selectedDraft}...`);
 
-        const issue = parseDraftIssue(selectedDraft);
         const createdIssue = await checkPromiseReturn({
             fn: async () =>
-                await createIssueWithGh({
-                    ...issue,
-                    repository: repositoryResult.value,
-                }),
+                files.length
+                    ? { html_url: await sendWithAttachments(issue, files, repositoryResult.value) }
+                    : await createIssueWithGh({
+                          ...issue,
+                          repository: repositoryResult.value,
+                      }),
             err: (e) =>
                 createErr(
                     new Error(
@@ -177,13 +200,14 @@ export async function sendIssueAction(options: { all?: boolean } = {}) {
             process.exit(1);
         }
 
-        if (issue.parentIssueNumber !== undefined) {
+        if (issue.parentIssueNumber !== undefined && "id" in createdIssue.value) {
+            const subIssueId = createdIssue.value.id;
             const addSubIssueResult = await checkPromiseVoid({
                 fn: async () =>
                     await addSubIssueWithGh({
                         repository: repositoryResult.value,
                         parentIssueNumber: issue.parentIssueNumber!,
-                        subIssueId: createdIssue.value.id,
+                        subIssueId,
                     }),
                 err: (e) =>
                     createErr(
@@ -202,6 +226,11 @@ export async function sendIssueAction(options: { all?: boolean } = {}) {
         }
 
         rmSync(join(process.cwd(), selectedDraft));
+        if (files.length) {
+            const cleanup = await removeAttachments(issue, files);
+            if (isErr(cleanup))
+                log.warn(`Issue sent. Could not remove attachments: ${cleanup.err.message}`);
+        }
         spin.message(`Sent ${selectedDraft}`);
 
         log.success(

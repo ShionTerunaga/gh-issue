@@ -1,14 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addTemplateAction } from "../action/add-tmp";
-import { createIssueAction } from "../action/create";
-import { initAction } from "../action/init";
-import { sendIssueAction } from "../action/send";
-import { run } from "./index";
+import { addTemplateAction } from "../action/add-tmp/add-tmp";
+import { createIssueAction } from "../action/create/create";
+import { sendIssueAction } from "../action/send/send";
+import { run } from "./run";
 
-vi.mock("../action/add-tmp", () => ({ addTemplateAction: vi.fn() }));
-vi.mock("../action/create", () => ({ createIssueAction: vi.fn() }));
-vi.mock("../action/init", () => ({ initAction: vi.fn() }));
-vi.mock("../action/send", () => ({ sendIssueAction: vi.fn() }));
+vi.mock("../action/add-tmp/add-tmp", () => ({ addTemplateAction: vi.fn() }));
+vi.mock("../action/create/create", () => ({ createIssueAction: vi.fn() }));
+vi.mock("../action/send/send", () => ({ sendIssueAction: vi.fn() }));
 
 describe("run", () => {
     const exitCode = process.exitCode;
@@ -16,11 +14,6 @@ describe("run", () => {
         process.exitCode = exitCode;
         vi.restoreAllMocks();
         vi.clearAllMocks();
-    });
-
-    it("runs init", async () => {
-        await run(["node", "cli", "init"]);
-        expect(initAction).toHaveBeenCalledOnce();
     });
 
     it.each(["add-tmp", "add"])("runs the template action for %s", async (name) => {

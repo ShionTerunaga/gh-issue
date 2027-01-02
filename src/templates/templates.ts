@@ -1,3 +1,4 @@
+import { checkPromiseReturn, createErr, isOk } from "ts-utility-kit/result";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,7 @@ const templateAliases = new Map([
 
 function getTemplatePaths(name: string, language: string) {
     const templateName = resolveTemplateName(name);
-    const localizedName = language === "ja" ? `${templateName}_ja` : templateName;
+    const localizedName = `${templateName}_${language}`;
     const moduleDir = dirname(fileURLToPath(import.meta.url));
 
     return [
@@ -37,15 +38,13 @@ function isOptionValue(argv: string[], index: number) {
 export async function createIssueTemplateYaml(name: string, language = defaultLanguage) {
     const [bundledTemplatePath, sourceTemplatePath] = getTemplatePaths(name, language);
 
-    try {
-        return await readFile(bundledTemplatePath, "utf8");
-    } catch (error) {
-        if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-            return readFile(sourceTemplatePath, "utf8");
-        }
-
-        throw error;
-    }
+    const bundled = await checkPromiseReturn({
+        fn: () => readFile(bundledTemplatePath, "utf8"),
+        err: (error) => createErr(error as NodeJS.ErrnoException),
+    });
+    if (isOk(bundled)) return bundled.value;
+    if (bundled.err.code !== "ENOENT") throw bundled.err;
+    return readFile(sourceTemplatePath, "utf8");
 }
 
 function parseTemplateArgs(argv: string[]) {

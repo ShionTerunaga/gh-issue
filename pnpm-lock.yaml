@@ -20,6 +20,12 @@ importers:
       js-yaml:
         specifier: 5.6.2
         version: 5.6.2
+      marked:
+        specifier: ^18.4.5
+        version: 18.4.5
+      open-file-manager-dialog:
+        specifier: 1.0.0
+        version: 1.0.0
       picocolors:
         specifier: ^1.1.1
         version: 1.1.1
@@ -1052,6 +1058,9 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
+  detect-terminal@1.1.2:
+    resolution: {integrity: sha512-mLB+qvOc9VYO0VqLNbqcLjb9R9AvbWQyk9n8qx0aryoykE4ALX0FNp/eP8GE2RxppYBofsoKxfJ3L15X2/rJ8Q==}
+
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
 
@@ -1350,6 +1359,11 @@ packages:
   magic-string@1.5.4:
     resolution: {integrity: sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw==}
 
+  marked@18.4.5:
+    resolution: {integrity: sha512-iabnNqolmUQPpe52I8bWvcPRrqf7Ytl5pxF1Yq3X0A1/+qiCQG0Oj4Pj63WwLuryY0E/Uc6hr852m0VfmKfjlA==}
+    engines: {node: '>= 20'}
+    hasBin: true
+
   merge2@1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
@@ -1372,6 +1386,18 @@ packages:
   obug@3.0.0:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
+
+  open-file-manager-dialog@1.0.0:
+    resolution: {integrity: sha512-kcDP49AELV2uvAJfjeWoahhLHjncO9sOqkKoKkCFyoGjFRwpYvgFtKR1GoUY+YfuqPTFkViRY34xQQmPJIFHPA==}
+
+  open-finder-dialog@1.0.1:
+    resolution: {integrity: sha512-0DWEanDW90F3vIg8wDb/wtbOAE94taFtrn5tLlGGLjoQdA/IOv2IsAY0UadG5z7ZRR+EMU9+qbzmgBaMjUNOIg==}
+
+  open-linux-file-dialog@1.0.0:
+    resolution: {integrity: sha512-ZXg03ompcTGhef0bIQKmMTYbKVwn/nIPeLW1z5akWcpezEpIY56rb+OVrHYLD0uZ6NrcDovBokG+3DUp+DUodg==}
+
+  open-windows-file-dialog@1.0.0:
+    resolution: {integrity: sha512-53Ah+ZBNoJkI/ToRXYpJCCL2FbCxC/1LU1UA7IaifvbSfBfXfuq+SLtPXCDi3RXjDiaUyRBdmg8jL/8fleX+BQ==}
 
   oxfmt@0.85.0:
     resolution: {integrity: sha512-jKCWkjUuYkm8mZRowQqLP/CKBRPChrnZgLLarKayiaENM7KRyQBjSndmIemOYczrgszebB83Pn8O0x37Lm3enQ==}
@@ -2372,6 +2398,8 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
+  detect-terminal@1.1.2: {}
+
   emoji-regex@10.6.0: {}
 
   env-paths@2.2.1: {}
@@ -2624,6 +2652,8 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  marked@18.4.5: {}
+
   merge2@1.4.1: {}
 
   micromatch@4.0.8:
@@ -2637,6 +2667,20 @@ snapshots:
     optional: true
 
   obug@3.0.0: {}
+
+  open-file-manager-dialog@1.0.0:
+    dependencies:
+      open-finder-dialog: 1.0.1
+      open-linux-file-dialog: 1.0.0
+      open-windows-file-dialog: 1.0.0
+
+  open-finder-dialog@1.0.1:
+    dependencies:
+      detect-terminal: 1.1.2
+
+  open-linux-file-dialog@1.0.0: {}
+
+  open-windows-file-dialog@1.0.0: {}
 
   oxfmt@0.85.0:
     dependencies:

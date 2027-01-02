@@ -1,6 +1,6 @@
 import { createNone, createSome } from "ts-utility-kit/option";
 import type { Option } from "ts-utility-kit/option";
-import type { PromptOption } from "../../command/common";
+import type { PromptOption } from "../../command/common/common";
 
 export type TextareaEditorMode = "vim" | "direct";
 

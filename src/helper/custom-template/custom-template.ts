@@ -6,16 +6,16 @@ import { createNone, createSome, isSome } from "ts-utility-kit/option";
 import type { Option } from "ts-utility-kit/option";
 import { createErr, createOk, isErr } from "ts-utility-kit/result";
 import type { Result } from "ts-utility-kit/result";
-import type { IssueFormElement, IssueTemplate } from "../issue-tyepe";
+import type { IssueFormElement, IssueTemplate } from "../issue-tyepe/issue-tyepe";
 import {
     confirmPrompts,
     multilineTextPrompts,
     numberPrompts,
     selectPrompts,
     textPrompts,
-} from "../../command/common";
-import { editTextareaWithVim } from "../textarea-editor";
-import type { TextareaEditorMode } from "../textarea-options";
+} from "../../command/common/common";
+import { editTextareaWithVim } from "../textarea-editor/textarea-editor";
+import type { TextareaEditorMode } from "../textarea-options/textarea-options";
 
 type BodyElementType = IssueFormElement["type"] | "end";
 

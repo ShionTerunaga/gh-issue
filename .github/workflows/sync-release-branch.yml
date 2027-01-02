@@ -68,7 +68,7 @@ jobs:
 
             - name: Prepare release branch contents
               run: |
-                  cp ./scripts/release-notes/create-release-from-changelog.ts "$RUNNER_TEMP/create-release-from-changelog.ts"
+                  pnpm exec rolldown scripts/release-notes/create-release-from-changelog.ts --platform node --format esm --file "$RUNNER_TEMP/create-release-from-changelog.mjs"
                   release_dir="$RUNNER_TEMP/release-branch"
                   rm -rf "$release_dir"
                   mkdir -p "$release_dir"
@@ -79,7 +79,7 @@ jobs:
                   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
                   const runtimeDependencies = Object.fromEntries(
                     Object.entries(pkg.dependencies ?? {}).filter(([name]) =>
-                      ["commander", "fast-glob", "prompts", "ts-shared"].includes(name),
+                      ["open-file-manager-dialog", "fast-glob"].includes(name),
                     ),
                   );
 
@@ -138,4 +138,4 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   RELEASE_SHA: ${{ steps.sync-release.outputs.after_sha }}
-              run: GITHUB_SHA="$RELEASE_SHA" node --experimental-strip-types "$RUNNER_TEMP/create-release-from-changelog.ts"
+              run: GITHUB_SHA="$RELEASE_SHA" node "$RUNNER_TEMP/create-release-from-changelog.mjs"

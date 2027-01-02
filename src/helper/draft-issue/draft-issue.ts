@@ -36,6 +36,10 @@ export async function findDraftIssues(cwd = process.cwd()): Promise<Result<strin
     return createOk(draftFiles);
 }
 
+export function hasLocalMedia(issue: DraftIssue) {
+    return /!\[[^\]\n]*\]\(\.\/assets\//.test(issue.body);
+}
+
 export function parseDraftIssue(filePath: string, cwd = process.cwd()): DraftIssue {
     const raw = readFileSync(join(cwd, filePath), "utf8");
     const frontMatterMatch = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);

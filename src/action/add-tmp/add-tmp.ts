@@ -1,21 +1,34 @@
 import { isErr } from "ts-utility-kit/result";
 import { cancel, log, outro, spinner } from "@clack/prompts";
-import { selectLanguages } from "../../command/init";
-import type { Language } from "../../command/init";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { copy } from "../../helper/copy";
-import { multiselectPrompts, selectPrompts, type PromptOption } from "../../command/common";
+import { copy } from "../../helper/copy/copy";
+import { multiselectPrompts, selectPrompts, type PromptOption } from "../../command/common/common";
 import {
     createCustomIssueTemplate,
     createCustomMarkdownTemplate,
-} from "../../helper/custom-template";
+} from "../../helper/custom-template/custom-template";
 import {
     requiredTextareaEditorModeOptions,
     type TextareaEditorMode,
-} from "../../helper/textarea-options";
+} from "../../helper/textarea-options/textarea-options";
+
+type Language = "en" | "ja";
+
+const languageChoices: PromptOption<Language>[] = [
+    {
+        title: "English",
+        value: "en",
+        selected: true,
+    },
+    {
+        title: "Japanese",
+        value: "ja",
+        selected: false,
+    },
+];
 
 interface IssueTemplateMaterial {
     lang: Language;
@@ -160,7 +173,12 @@ export async function addTemplateAction() {
         process.exit(0);
     }
 
-    const langResult = await selectLanguages();
+    const langResult = await multiselectPrompts({
+        message: "Select template languages",
+        options: languageChoices,
+        cancelMessage: "No languages selected. Canceled.",
+        errorMessage: "Failed to select template languages",
+    });
 
     if (isErr(langResult)) {
         log.error(`Error: ${langResult.err.message}`);

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { isErr, isOk } from "ts-utility-kit/result";
 import { afterEach, describe, expect, it } from "vitest";
-import { findTemplates } from "./index";
+import { findTemplates } from "./find-template";
 
 const originalCwd = process.cwd();
 

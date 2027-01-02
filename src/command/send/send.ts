@@ -1,5 +1,5 @@
 import type { Result } from "ts-utility-kit/result";
-import { multiselectPrompts } from "../common";
+import { multiselectPrompts } from "../common/common";
 
 export async function selectDraftIssues(draftFiles: string[]): Promise<Result<string[], Error>> {
     return await multiselectPrompts({

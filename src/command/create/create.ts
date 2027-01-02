@@ -1,6 +1,6 @@
 import type { Result } from "ts-utility-kit/result";
-import type { SelectMaterial } from "../../action/create";
-import { selectPrompts } from "../common";
+import type { SelectMaterial } from "../../action/create/create";
+import { selectPrompts } from "../common/common";
 
 export async function selectTemplate(templates: SelectMaterial[]): Promise<Result<string, Error>> {
     return await selectPrompts({

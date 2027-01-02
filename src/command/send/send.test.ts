@@ -5,11 +5,11 @@ const { multiselectPromptsMock } = vi.hoisted(() => ({
     multiselectPromptsMock: vi.fn(),
 }));
 
-vi.mock("../common", () => ({
+vi.mock("../common/common", () => ({
     multiselectPrompts: multiselectPromptsMock,
 }));
 
-import { selectDraftIssues } from "./index";
+import { selectDraftIssues } from "./send";
 
 describe("selectDraftIssues", () => {
     it("maps draft files into multiselect options", async () => {

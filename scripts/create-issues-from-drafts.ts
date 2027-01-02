@@ -1,7 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { parseDraftIssue, type DraftIssue } from "../src/helper/draft-issue";
+import {
+    hasLocalMedia,
+    parseDraftIssue,
+    type DraftIssue,
+} from "../src/helper/draft-issue/draft-issue.ts";
 
 const DRAFTS_DIR = ".gh-issue";
 const ZERO_SHA = "0000000000000000000000000000000000000000";
@@ -90,6 +94,10 @@ async function main() {
 
     for (const filePath of changedFiles) {
         const issue = parseDraftIssue(filePath);
+        if (hasLocalMedia(issue)) {
+            console.warn(`Skipping draft with local media: ${filePath}`);
+            continue;
+        }
         await createIssue(repository, token, issue);
         rmSync(join(process.cwd(), filePath));
         console.log(`Removed processed draft: ${filePath}`);

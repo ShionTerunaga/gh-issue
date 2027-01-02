@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
 import { findPackageJSON } from "node:module";
 import { cli, define } from "gunshi";
-import { initAction } from "../../action/init";
-import { createIssueAction } from "../../action/create";
-import { sendIssueAction } from "../../action/send";
-import { addTemplateAction } from "../../action/add-tmp";
+import { createIssueAction } from "../../action/create/create";
+import { sendIssueAction } from "../../action/send/send";
+import { addTemplateAction } from "../../action/add-tmp/add-tmp";
 
 export const onPromptState = (state: { value: unknown; aborted: boolean; exited: boolean }) => {
     if (state.aborted) {
@@ -26,13 +25,8 @@ function getPackageVersion() {
 
 const subCommands = [
     define({
-        name: "init",
-        description: "Create bug report and feature request issue templates",
-        run: initAction,
-    }),
-    define({
         name: "create",
-        description: "Create an issue template",
+        description: "Create an issue draft from a template",
         args: {
             vim: { type: "boolean", description: "Use Vim editor for textarea" },
             direct: { type: "boolean", description: "Use direct multiline input for textarea" },

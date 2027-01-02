@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 
-import { run } from "./run";
+import { run } from "./run/run";
 
-export { createIssueTemplate, createIssueTemplateYaml, initIssueTemplates } from "./templates";
+export {
+    createIssueTemplate,
+    createIssueTemplateYaml,
+    initIssueTemplates,
+} from "./templates/templates";
 
 export async function main(argv = process.argv) {
     await run(argv);

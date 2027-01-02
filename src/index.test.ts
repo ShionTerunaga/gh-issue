@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("./run", () => ({
+vi.mock("./run/run", () => ({
     run: vi.fn(),
 }));
 
